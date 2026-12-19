@@ -1,0 +1,19 @@
+select
+    pair_id,
+    child_api_10,
+    parent_api_10,
+    county_name,
+    sub_basin,
+    child_operator,
+    parent_operator,
+    distance_ft,
+    spacing_bucket,
+    months_between_first_oil,
+    child_cum12_oil_bbl,
+    parent_cum12_oil_bbl,
+    child_cum12_boe,
+    parent_cum12_boe,
+    oil_ratio_child_to_parent,
+    boe_ratio_child_to_parent,
+    _computed_at
+from {{ source('rrc_raw', 'parent_child_pairs_stage') }}

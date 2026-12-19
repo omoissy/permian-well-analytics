@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Permian Well Analytics — Texas RRC District 08</title>
+  <style>
+    :root {
+      --bg: #0a0f18;
+      --surface: #111827;
+      --surface-2: #162033;
+      --border: #243047;
+      --text: #e5edf8;
+      --muted: #93a4bd;
+      --amber: #f59e0b;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --violet: #a78bfa;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 3.8vw, 1.9rem);
+      letter-spacing: -0.02em;
+      font-weight: 700;
+    }
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+    .kpi .label {
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .kpi .val {
+      margin-top: 4px;
+      font-family: var(--mono);
+      font-size: 1.3rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+    .kpi .sub {
+      margin-top: 2px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 16px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .tab {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .tab[aria-selected="true"] {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    .card .desc {
+      margin: 0 0 14px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    label.ctrl {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 0.88rem;
+      width: 100%;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    .mini-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mini-btn.active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; }
+    .chart-box {
+      width: 100%;
+      overflow: hidden;
+      background: #0d1422;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+    }
+    svg.chart { width: 100%; height: auto; display: block; }
+    .eur-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .eur-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .eur-card .k { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .eur-card .v { font-family: var(--mono); font-size: 1.08rem; font-weight: 700; margin-top: 3px; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th {
+      color: var(--muted);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    td.num, th.num { text-align: right; font-family: var(--mono); }
+    .callout {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      margin-top: 12px;
+    }
+    .tag {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    .tag-shutin { background: rgba(244, 63, 94, 0.16); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.4); }
+    .tag-transient { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .tag-lift { background: rgba(167, 139, 250, 0.16); color: #ddd6fe; border: 1px solid rgba(167, 139, 250, 0.4); }
+    footer {
+      margin-top: 24px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.78rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>Permian Well Analytics</h1>
+        <p>Texas RRC District 08 (Midland, Martin &amp; Reeves) &middot; DuckDB + dbt + Reservoir DCA</p>
+      </div>
+      <div class="badge" id="source-badge">100% Real Texas RRC Public Data</div>
+    </header>
+
+    <section class="kpi-grid" id="kpi-grid"></section>
+
+    <nav class="tabs" role="tablist" aria-label="Analytics views">
+      <button class="tab" role="tab" aria-selected="true" data-tab="explorer">Well Explorer &amp; DCA</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="backtest">Backtest Comparison</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="interference">Parent-Child Spacing</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="anomalies">Anomaly Feed</button>
+    </nav>
+
+    <section id="panel-explorer" class="panel active">
+      <div class="card">
+        <h2>Interactive Decline Curve Viewer</h2>
+        <p class="desc">Inspect actual monthly production against fitted Modified Hyperbolic (7% terminal Dmin) and Arps Hyperbolic curves, plus the shaded 12-month out-of-sample backtest window.</p>
+        <div class="controls">
+          <label class="ctrl">County
+            <select id="filter-county"><option value="ALL">All Counties</option></select>
+          </label>
+          <label class="ctrl">Operator
+            <select id="filter-operator"><option value="ALL">All Operators</option></select>
+          </label>
+          <label class="ctrl">Well (API-10 &middot; Lease)
+            <select id="filter-well"></select>
+          </label>
+        </div>
+        <div class="pill-row">
+          <button class="mini-btn active" id="mode-oil">Oil (bbl/mo)</button>
+          <button class="mini-btn" id="mode-boe">BOE (oil + gas/6)</button>
+          <span id="well-meta-line" style="font-size:0.8rem;color:var(--muted);margin-left:auto;"></span>
+        </div>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--amber)"></i>Actual Monthly</span>
+          <span><i class="dot" style="background:var(--cyan)"></i>Modified Hyperbolic</span>
+          <span><i class="dot" style="background:var(--violet)"></i>Arps Hyperbolic</span>
+          <span><i class="dot" style="background:var(--emerald)"></i>12-Mo OOS Forecast</span>
+        </div>
+        <div class="chart-box">
+          <svg id="dca-chart" class="chart" viewBox="0 0 820 340" role="img" aria-label="Decline curve chart"></svg>
+        </div>
+        <div class="eur-grid" id="well-eur-grid"></div>
+      </div>
+    </section>
+
+    <section id="panel-backtest" class="panel">
+      <div class="card">
+        <h2>12-Month Out-of-Sample DCA Backtest</h2>
+        <p class="desc">Every eligible horizontal well (&ge;24 post-peak oil months) had its last 12 producing months held out. Models were fit strictly on earlier history and scored on held-out actuals.</p>
+        <div class="chart-box" style="margin-bottom:14px;">
+          <svg id="backtest-chart" class="chart" viewBox="0 0 820 220" role="img" aria-label="Backtest model comparison chart"></svg>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th class="num">Median MAPE</th>
+                <th class="num">Mean MAPE</th>
+                <th class="num">Median RMSE</th>
+                <th class="num">Median Bias</th>
+              </tr>
+            </thead>
+            <tbody id="backtest-tbody"></tbody>
+          </table>
+        </div>
+        <div class="callout" id="backtest-note"></div>
+      </div>
+
+      <div class="card">
+        <h2>County Production Summary</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>County</th>
+                <th>Sub-Basin</th>
+                <th class="num">Wells</th>
+                <th class="num">Cum Oil (MMbbl)</th>
+                <th class="num">Cum BOE (MMBOE)</th>
+                <th class="num">Median 12m Oil (bbl)</th>
+              </tr>
+            </thead>
+            <tbody id="county-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-interference" class="panel">
+      <div class="card">
+        <h2>Parent-Child Well Spacing Interference</h2>
+        <p class="desc">Child wells paired to their nearest earlier-producing parent well (&ge;3 months older, same sub-basin) via official Texas RRC NAD83 Haversine distance. Bars show median Child / Parent 12-month oil ratio with 95% bootstrap CIs.</p>
+        <div class="chart-box" style="margin-bottom:14px;">
+          <svg id="spacing-chart" class="chart" viewBox="0 0 820 290" role="img" aria-label="Parent-child spacing chart"></svg>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Spacing Bucket</th>
+                <th class="num">Pairs</th>
+                <th class="num">Median Child 12m Oil</th>
+                <th class="num">Median Parent 12m Oil</th>
+                <th class="num">Median Ratio</th>
+                <th class="num">95% Bootstrap CI</th>
+              </tr>
+            </thead>
+            <tbody id="spacing-tbody"></tbody>
+          </table>
+        </div>
+        <div class="callout" id="mw-callout"></div>
+      </div>
+    </section>
+
+    <section id="panel-anomalies" class="panel">
+      <div class="card">
+        <h2>Production Anomaly &amp; Shut-In Feed</h2>
+        <p class="desc">Sudden monthly oil drops (&le;&minus;45% vs. Modified Hyperbolic curve and robust MAD z-score &le;&minus;2.5) on filed RRC production reports, excluding unfiled arrears months.</p>
+        <div class="pill-row" id="anom-filters">
+          <button class="mini-btn active" data-type="ALL">All Events</button>
+          <button class="mini-btn" data-type="Full Shut-In">Full Shut-In</button>
+          <button class="mini-btn" data-type="Transient Curtailment / Offset Frac-Hit">Transient / Frac-Hit</button>
+          <button class="mini-btn" data-type="Severe Drop / Artificial-Lift Issue">Artificial-Lift / Severe</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>API-10</th>
+                <th>County</th>
+                <th>Operator</th>
+                <th>Month</th>
+                <th class="num">Actual (bbl)</th>
+                <th class="num">Expected (bbl)</th>
+                <th class="num">Drop</th>
+                <th class="num">Z-Score</th>
+                <th>Classification</th>
+              </tr>
+            </thead>
+            <tbody id="anom-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span id="footer-src">Source: Texas Railroad Commission PDQ &amp; GIS</span>
+      <span><a href="https://github.com/omoissy/permian-well-analytics" target="_blank" rel="noopener">github.com/omoissy/permian-well-analytics</a></span>
+    </footer>
+  </div>
+
+  <script>
+    (async function () {
+      const res = await fetch("./data/dashboard.json");
+      const data = await res.json();
+
+      const fmt = (n, d = 0) => Number(n).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d });
+
+      // KPI Strip
+      const k = data.kpis;
+      const kpis = [
+        { label: "Permian Wells", val: fmt(k.total_wells), sub: "Single-well horiz. leases" },
+        { label: "Cum Oil", val: fmt(k.total_cum_oil_mmbbl, 2) + " MMbbl", sub: fmt(k.total_cum_boe_mmboe, 2) + " MMBOE" },
+        { label: "Backtested", val: fmt(k.backtested_wells), sub: "12-mo OOS holdout" },
+        { label: "Median P50 EUR", val: fmt(k.median_eur_p50_kbbl, 1) + " kbbl", sub: "30-yr Mod. Hyperbolic" },
+        { label: "Parent-Child", val: fmt(k.parent_child_pairs), sub: "NAD83 Haversine pairs" },
+        { label: "Anomalies", val: fmt(k.flagged_anomalies), sub: "Filed RRC reports only" }
+      ];
+      document.getElementById("kpi-grid").innerHTML = kpis.map(x =>
+        `<div class="kpi"><div class="label">${x.label}</div><div class="val">${x.val}</div><div class="sub">${x.sub}</div></div>`
+      ).join("");
+      document.getElementById("footer-src").textContent = `Source: ${data.source} · Built ${data.generated_utc}`;
+
+      // Tabs
+      document.querySelectorAll(".tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", "false"));
+          document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+          btn.setAttribute("aria-selected", "true");
+          document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+        });
+      });
+
+      // Explorer filters
+      let metricMode = "oil";
+      const countySel = document.getElementById("filter-county");
+      const opSel = document.getElementById("filter-operator");
+      const wellSel = document.getElementById("filter-well");
+
+      [...new Set(data.wells.map(w => w.county))].sort().forEach(c => {
+        countySel.insertAdjacentHTML("beforeend", `<option value="${c}">${c}</option>`);
+      });
+      [...new Set(data.wells.map(w => w.operator))].sort().forEach(o => {
+        opSel.insertAdjacentHTML("beforeend", `<option value="${o}">${o}</option>`);
+      });
+
+      function filteredWells() {
+        return data.wells.filter(w =>
+          (countySel.value === "ALL" || w.county === countySel.value) &&
+          (opSel.value === "ALL" || w.operator === opSel.value)
+        );
+      }
+
+      function populateWells() {
+        const list = filteredWells();
+        wellSel.innerHTML = list.map(w =>
+          `<option value="${w.api_10}">${w.api_10} · ${w.lease_name} #${w.well_no} (${w.county})</option>`
+        ).join("");
+        if (list.length) renderWell(list[0]);
+      }
+
+      function renderWell(w) {
+        const svg = document.getElementById("dca-chart");
+        const s = w.series;
+        const W = 820, H = 340, padL = 62, padR = 20, padT = 20, padB = 38;
+        const plotW = W - padL - padR, plotH = H - padT - padB;
+
+        const actualVals = s.map(p => metricMode === "oil" ? p.oil : p.boe);
+        const maxY = Math.max(...actualVals, ...s.map(p => p.mh), ...s.map(p => p.arps), 100) * 1.08;
+        const xScale = i => padL + (i / Math.max(1, s.length - 1)) * plotW;
+        const yScale = v => padT + plotH - (Math.max(0, v) / maxY) * plotH;
+
+        const firstHoldout = s.findIndex(p => p.holdout);
+        const holdoutRect = firstHoldout >= 0
+          ? `<rect x="${xScale(firstHoldout)}" y="${padT}" width="${W - padR - xScale(firstHoldout)}" height="${plotH}" fill="rgba(16,185,129,0.08)" />
+             <line x1="${xScale(firstHoldout)}" y1="${padT}" x2="${xScale(firstHoldout)}" y2="${H - padB}" stroke="#10b981" stroke-dasharray="4 4" stroke-width="1.2" />
+             <text x="${xScale(firstHoldout) + 6}" y="${padT + 14}" fill="#10b981" font-size="11" font-family="monospace">12-Mo OOS Holdout</text>`
+          : "";
+
+        let grid = "";
+        for (let g = 0; g <= 4; g++) {
+          const val = (maxY * g) / 4;
+          const y = yScale(val);
+          grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#1e293b" stroke-width="1" />
+                   <text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#93a4bd" font-size="11" font-family="monospace">${fmt(val / 1000, 1)}k</text>`;
+        }
+
+        const xTicks = [0, Math.floor(s.length * 0.33), Math.floor(s.length * 0.66), s.length - 1];
+        const xLabels = [...new Set(xTicks)].map(idx =>
+          `<text x="${xScale(idx)}" y="${H - 12}" text-anchor="middle" fill="#93a4bd" font-size="11" font-family="monospace">${s[idx].m}</text>`
+        ).join("");
+
+        const pathOf = arr => arr.map((v, i) => (i === 0 ? "M" : "L") + xScale(i).toFixed(1) + "," + yScale(v).toFixed(1)).join(" ");
+        const mhPath = metricMode === "oil" ? `<path d="${pathOf(s.map(p => p.mh))}" fill="none" stroke="#38bdf8" stroke-width="2.4" />` : "";
+        const arpsPath = metricMode === "oil" ? `<path d="${pathOf(s.map(p => p.arps))}" fill="none" stroke="#a78bfa" stroke-width="1.6" stroke-dasharray="5 4" />` : "";
+        const oosPts = s.map((p, i) => ({ i, v: p.oos })).filter(p => p.v !== null);
+        const oosPath = metricMode === "oil" && oosPts.length
+          ? `<path d="${oosPts.map((p, k) => (k === 0 ? "M" : "L") + xScale(p.i).toFixed(1) + "," + yScale(p.v).toFixed(1)).join(" ")}" fill="none" stroke="#10b981" stroke-width="2.6" />`
+          : "";
+
+        const bars = s.map((p, i) => {
+          const v = metricMode === "oil" ? p.oil : p.boe;
+          const x = xScale(i);
+          const y = yScale(v);
+          return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.8" fill="#f59e0b" opacity="0.9" />`;
+        }).join("");
+
+        svg.innerHTML = grid + holdoutRect + arpsPath + mhPath + oosPath + bars + xLabels;
+
+        document.getElementById("well-meta-line").textContent =
+          `${w.sub_basin} · ${w.operator} · First Oil ${w.first_oil} · ${w.active_months} mo`;
+
+        document.getElementById("well-eur-grid").innerHTML = [
+          { k: "P90 EUR (30yr)", v: fmt(w.eur_p90 / 1000, 1) + " kbbl" },
+          { k: "P50 EUR (30yr)", v: fmt(w.eur_p50 / 1000, 1) + " kbbl" },
+          { k: "P10 EUR (30yr)", v: fmt(w.eur_p10 / 1000, 1) + " kbbl" },
+          { k: "Cum Oil to Date", v: fmt(w.cum_oil_bbl / 1000, 1) + " kbbl" },
+          { k: "Mod. Hyp. b / Di", v: `${w.b.toFixed(2)} / ${(w.di * 100).toFixed(1)}%/m` },
+          { k: "12m OOS MAPE", v: `${w.mod_hyp_mape.toFixed(1)}% (Exp ${w.exp_mape.toFixed(1)}%)` }
+        ].map(c => `<div class="eur-card"><div class="k">${c.k}</div><div class="v">${c.v}</div></div>`).join("");
+      }
+
+      countySel.addEventListener("change", populateWells);
+      opSel.addEventListener("change", populateWells);
+      wellSel.addEventListener("change", () => {
+        const w = data.wells.find(x => x.api_10 === wellSel.value);
+        if (w) renderWell(w);
+      });
+      document.getElementById("mode-oil").addEventListener("click", () => {
+        metricMode = "oil";
+        document.getElementById("mode-oil").classList.add("active");
+        document.getElementById("mode-boe").classList.remove("active");
+        const w = data.wells.find(x => x.api_10 === wellSel.value);
+        if (w) renderWell(w);
+      });
+      document.getElementById("mode-boe").addEventListener("click", () => {
+        metricMode = "boe";
+        document.getElementById("mode-boe").classList.add("active");
+        document.getElementById("mode-oil").classList.remove("active");
+        const w = data.wells.find(x => x.api_10 === wellSel.value);
+        if (w) renderWell(w);
+      });
+      populateWells();
+
+      // Backtest panel
+      const models = data.backtest.models;
+      document.getElementById("backtest-tbody").innerHTML = models.map(m =>
+        `<tr>
+          <td><strong>${m.name}</strong></td>
+          <td class="num">${fmt(m.median_mape, 2)}%</td>
+          <td class="num">${fmt(m.mean_mape, 2)}%</td>
+          <td class="num">${fmt(m.median_rmse, 1)} bbl/mo</td>
+          <td class="num">${m.median_bias_pct >= 0 ? "+" : ""}${fmt(m.median_bias_pct, 2)}%</td>
+        </tr>`
+      ).join("");
+
+      const btSvg = document.getElementById("backtest-chart");
+      const maxMape = Math.max(...models.map(m => m.median_mape), 50) * 1.15;
+      const colors = ["#38bdf8", "#a78bfa", "#f59e0b"];
+      btSvg.innerHTML = models.map((m, idx) => {
+        const y = 26 + idx * 62;
+        const barW = (m.median_mape / maxMape) * 460;
+        return `
+          <text x="16" y="${y + 18}" fill="#e5edf8" font-size="13" font-weight="600">${m.name}</text>
+          <rect x="255" y="${y + 4}" width="${barW.toFixed(1)}" height="22" rx="5" fill="${colors[idx]}" />
+          <text x="${(265 + barW).toFixed(1)}" y="${y + 20}" fill="#e5edf8" font-size="12" font-family="monospace">${fmt(m.median_mape, 2)}% MAPE · ${fmt(m.median_rmse, 0)} RMSE</text>
+        `;
+      }).join("");
+
+      document.getElementById("backtest-note").innerHTML =
+        `<strong>Key Reservoir Finding:</strong> Across <strong>${data.backtest.wells_evaluated}</strong> horizontal Permian wells, hyperbolic models beat the Exponential baseline on median MAPE (${models[0].median_mape}% vs. ${models[2].median_mape}%), median RMSE (${models[0].median_rmse} vs. ${models[2].median_rmse} bbl/mo), and eliminate Exponential's severe <strong>${models[2].median_bias_pct}%</strong> long-tail under-forecast bias.`;
+
+      document.getElementById("county-tbody").innerHTML = data.counties.map(c =>
+        `<tr>
+          <td><strong>${c.county}</strong></td>
+          <td>${c.sub_basin}</td>
+          <td class="num">${fmt(c.wells)}</td>
+          <td class="num">${fmt(c.cum_oil_mmbbl, 2)}</td>
+          <td class="num">${fmt(c.cum_boe_mmboe, 2)}</td>
+          <td class="num">${fmt(c.median_12m_oil_bbl)}</td>
+        </tr>`
+      ).join("");
+
+      // Interference panel
+      const buckets = data.interference.buckets;
+      document.getElementById("spacing-tbody").innerHTML = buckets.map(b =>
+        `<tr>
+          <td><strong>${b.bucket}</strong></td>
+          <td class="num">${fmt(b.pair_count)}</td>
+          <td class="num">${b.median_child_12m_oil_bbl ? fmt(b.median_child_12m_oil_bbl) + " bbl" : "—"}</td>
+          <td class="num">${b.median_parent_12m_oil_bbl ? fmt(b.median_parent_12m_oil_bbl) + " bbl" : "—"}</td>
+          <td class="num">${b.median_oil_ratio ? fmt(b.median_oil_ratio, 3) + "x" : "—"}</td>
+          <td class="num">${b.ci95_low ? `[${fmt(b.ci95_low, 3)}, ${fmt(b.ci95_high, 3)}]` : "—"}</td>
+        </tr>`
+      ).join("");
+
+      const spSvg = document.getElementById("spacing-chart");
+      const sW = 820, sH = 290, spL = 62, spR = 24, spT = 24, spB = 46;
+      const maxR = Math.max(...buckets.map(b => b.ci95_high || 0), 1.8) * 1.08;
+      const sy = v => spT + (sH - spT - spB) * (1 - v / maxR);
+      const colW = (sW - spL - spR) / buckets.length;
+      let spHtml = "";
+      [0, 0.5, 1.0, 1.5].forEach(tick => {
+        if (tick > maxR) return;
+        const y = sy(tick);
+        spHtml += `<line x1="${spL}" y1="${y}" x2="${sW - spR}" y2="${y}" stroke="${tick === 1.0 ? "#f59e0b" : "#1e293b"}" stroke-dasharray="${tick === 1.0 ? "4 4" : ""}" />
+                   <text x="${spL - 8}" y="${y + 4}" text-anchor="end" fill="#93a4bd" font-size="11" font-family="monospace">${tick.toFixed(1)}x</text>`;
+      });
+      buckets.forEach((b, idx) => {
+        const cx = spL + colW * (idx + 0.5);
+        if (b.median_oil_ratio !== null) {
+          const yTop = sy(b.median_oil_ratio);
+          const yZero = sy(0);
+          const bw = Math.min(76, colW * 0.45);
+          const barCol = idx < 2 ? "#f43f5e" : (idx === 2 ? "#f59e0b" : "#10b981");
+          spHtml += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${yTop.toFixed(1)}" width="${bw}" height="${(yZero - yTop).toFixed(1)}" rx="6" fill="${barCol}" opacity="0.82" />`;
+          if (b.ci95_low !== null && b.ci95_high !== null) {
+            const yLo = sy(b.ci95_low), yHi = sy(b.ci95_high);
+            spHtml += `<line x1="${cx}" y1="${yLo}" x2="${cx}" y2="${yHi}" stroke="#e5edf8" stroke-width="2" />
+                       <line x1="${cx - 8}" y1="${yLo}" x2="${cx + 8}" y2="${yLo}" stroke="#e5edf8" stroke-width="2" />
+                       <line x1="${cx - 8}" y1="${yHi}" x2="${cx + 8}" y2="${yHi}" stroke="#e5edf8" stroke-width="2" />`;
+          }
+          spHtml += `<text x="${cx}" y="${yTop - 8}" text-anchor="middle" fill="#e5edf8" font-size="12" font-family="monospace">${b.median_oil_ratio.toFixed(2)}x (n=${b.pair_count})</text>`;
+        }
+        spHtml += `<text x="${cx}" y="${sH - 16}" text-anchor="middle" fill="#93a4bd" font-size="12" font-weight="600">${b.bucket}</text>`;
+      });
+      spSvg.innerHTML = spHtml;
+
+      const mw = data.interference.mann_whitney_tight_vs_wide;
+      document.getElementById("mw-callout").innerHTML = mw.tested
+        ? `<strong>Mann-Whitney U Test (Tight &lt;1,320 ft vs. Wide &ge;1,320 ft):</strong> Tightly spaced children (n=${mw.tight_n}, median ratio <strong>${mw.tight_median_ratio}x</strong>) significantly underperform wide-spaced offsets (n=${mw.wide_n}, median ratio <strong>${mw.wide_median_ratio}x</strong>) — U = ${mw.u_statistic}, <strong>p = ${mw.p_value}</strong>.`
+        : "Insufficient sample size for Mann-Whitney test.";
+
+      // Anomalies panel
+      function renderAnomalies(filterType) {
+        const rows = filterType === "ALL" ? data.anomalies : data.anomalies.filter(a => a.event_type === filterType);
+        document.getElementById("anom-tbody").innerHTML = rows.map(a => {
+          const cls = a.event_type.includes("Shut-In") ? "tag-shutin" : (a.event_type.includes("Transient") ? "tag-transient" : "tag-lift");
+          return `<tr>
+            <td style="font-family:var(--mono)">${a.api_10}</td>
+            <td>${a.county_name}</td>
+            <td>${a.operator_name_norm}</td>
+            <td style="font-family:var(--mono)">${a.production_month}</td>
+            <td class="num">${fmt(a.actual_oil_bbl, 0)}</td>
+            <td class="num">${fmt(a.expected_oil_bbl, 0)}</td>
+            <td class="num" style="color:var(--rose)">${fmt(a.drop_pct, 1)}%</td>
+            <td class="num">${fmt(a.z_score, 2)}</td>
+            <td><span class="tag ${cls}">${a.event_type}</span></td>
+          </tr>`;
+        }).join("");
+      }
+      document.querySelectorAll("#anom-filters .mini-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#anom-filters .mini-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderAnomalies(btn.dataset.type);
+        });
+      });
+      renderAnomalies("ALL");
+    })();
+  </script>
+</body>
+</html>

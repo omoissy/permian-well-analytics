@@ -1,0 +1,31 @@
+version: 2
+
+sources:
+  - name: rrc_raw
+    schema: raw
+    description: "Raw Texas Railroad Commission District 08 Permian Basin well headers, monthly lease production, and analytics stage tables."
+    freshness:
+      warn_after: {count: 45, period: day}
+      error_after: {count: 90, period: day}
+    loaded_at_field: _loaded_at
+    tables:
+      - name: rrc_wells
+        description: "Texas RRC single-well horizontal oil leases with NAD83 GIS coordinates (raw RRC can list recompleted APIs under two lease numbers)."
+        columns:
+          - name: api_10
+            tests: [not_null]
+          - name: lease_no
+            tests: [not_null, unique]
+      - name: rrc_monthly_production
+        description: "Texas RRC PDQ monthly lease oil and casinghead gas volumes."
+        columns:
+          - name: lease_no
+            tests: [not_null]
+          - name: cycle_year_month
+            tests: [not_null]
+      - name: decline_forecasts_stage
+        description: "Precomputed DCA fits, backtest errors, and P10/P50/P90 EUR from Python reservoir engine."
+        freshness: null
+      - name: parent_child_pairs_stage
+        description: "Precomputed parent-child well spacing pairs from Python interference engine."
+        freshness: null

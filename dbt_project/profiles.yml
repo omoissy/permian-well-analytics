@@ -1,0 +1,7 @@
+permian_duckdb:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('DUCKDB_PATH', 'data/permian.duckdb') }}"
+      threads: 4

@@ -1,0 +1,38 @@
+{
+  "retrieved_utc": "2026-12-19T01:15:00Z",
+  "sources": [
+    {
+      "name": "Texas Railroad Commission Production Data Query (PDQ) — Lease Production by Cycle",
+      "endpoint": "https://ezrrc.com/api/v1/datasets/pdq-lease-cycle/rows/",
+      "upstream": "https://www.rrc.state.tx.us/resource-center/research/data-sets-available-for-download/",
+      "table": "texas.pdq_og_lease_cycle",
+      "license": "Public Domain (Texas Government Code / RRC Public Records)"
+    },
+    {
+      "name": "Texas Railroad Commission PDQ — Well Completion Directory",
+      "endpoint": "https://ezrrc.com/api/v1/datasets/pdq-well-completion/rows/",
+      "upstream": "https://www.rrc.state.tx.us/resource-center/research/data-sets-available-for-download/",
+      "table": "texas.pdq_og_well_completion",
+      "license": "Public Domain (Texas Government Code / RRC Public Records)"
+    },
+    {
+      "name": "Texas Railroad Commission Public GIS Map Viewer — Well Locations (NAD83)",
+      "endpoint": "https://gis.rrc.texas.gov/server/rest/services/rrc_public/RRC_Public_Viewer_Srvs/MapServer/1/query",
+      "license": "Public Domain (Texas Railroad Commission GIS)"
+    }
+  ],
+  "selection_criteria": "Texas RRC District 08 (Permian Basin) single-well horizontal oil leases (oil_gas_code='O', COUNT(DISTINCT api)=1 per lease_no) with verified NAD83 surface coordinates across Midland, Martin, Reeves, Loving, and Howard counties.",
+  "well_count": 150,
+  "monthly_production_rows": 14886,
+  "wells_with_gte_24_months": 119,
+  "wells_with_gte_36_months": 118,
+  "cycle_range": [
+    "201509",
+    "202612"
+  ],
+  "county_counts": {
+    "MIDLAND": 50,
+    "MARTIN": 50,
+    "REEVES": 50
+  }
+}

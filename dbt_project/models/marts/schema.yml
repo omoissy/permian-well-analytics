@@ -1,0 +1,97 @@
+version: 2
+
+models:
+  - name: dim_wells
+    description: "Permian Basin horizontal single-well oil lease master table."
+    columns:
+      - name: api_10
+        tests: [not_null, unique]
+      - name: lease_no
+        tests: [not_null, unique]
+      - name: sub_basin
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Midland Basin', 'Delaware Basin', 'Permian Other']
+      - name: county_name
+        tests: [not_null]
+
+  - name: dim_operators
+    description: "Normalized Permian operator summary table."
+    columns:
+      - name: operator_name_norm
+        tests: [not_null, unique]
+      - name: well_count
+        tests: [not_null]
+
+  - name: fct_monthly_production
+    description: "Monthly oil, casinghead gas, and BOE production fact table."
+    columns:
+      - name: well_month_id
+        tests: [not_null, unique]
+      - name: api_10
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_wells')
+                field: api_10
+      - name: production_month
+        tests: [not_null]
+      - name: oil_bbl
+        tests: [not_null]
+      - name: gas_mcf
+        tests: [not_null]
+      - name: boe
+        tests: [not_null]
+
+  - name: fct_well_completions
+    description: "Well completion and early-life IP90/IP180/IP365 performance fact table."
+    columns:
+      - name: api_10
+        tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('dim_wells')
+                field: api_10
+
+  - name: fct_decline_forecasts
+    description: "Decline curve parameters, 12-month out-of-sample backtest metrics, and 30-year P10/P50/P90 EUR."
+    columns:
+      - name: api_10
+        tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('dim_wells')
+                field: api_10
+
+  - name: fct_parent_child_pairs
+    description: "Nearest-parent well spacing pairs and 12-month cumulative production ratios."
+    columns:
+      - name: pair_id
+        tests: [not_null, unique]
+      - name: child_api_10
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_wells')
+                field: api_10
+      - name: parent_api_10
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_wells')
+                field: api_10
+      - name: spacing_bucket
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['<660 ft', '660-1320 ft', '1320-2640 ft', '>2640 ft']
